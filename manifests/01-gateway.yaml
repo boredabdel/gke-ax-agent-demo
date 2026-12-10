@@ -1,0 +1,34 @@
+# AX Gateway: Zero-trust egress allowlist + Just-In-Time credential injection.
+# Apply with: ax apply -f manifests/01-gateway.yaml
+#
+# Prerequisite (Platform Admin):
+# Agent Substrate's k8s-credential-provider denies secret resolution by default.
+# Grant the `ax-demo` atespace access to the `ax-demo` Kubernetes namespace
+# (scoped to Secrets labeled `ax.io/credential: "true"`) in the
+# `ate-system/k8s-credential-provider-namespace-policy` ConfigMap.
+apiVersion: ax.io/v1alpha1
+kind: Gateway
+metadata:
+  name: bugfixer-gw
+  atespace: ax-demo
+spec:
+  egress:
+    # Allow outbound HTTPS to Gemini / Vertex AI endpoints and inject credentials on the wire
+    - https:
+        hostnames:
+          - "generativelanguage.googleapis.com"
+          - "us-central1-aiplatform.googleapis.com"
+        effects:
+          replaceHeaders:
+            - header: "x-goog-api-key"
+              credentialUri: "ate-secret://k8s.io/default/ax-demo/gemini-api-secret/GEMINI_API_KEY"
+
+    # Allow outbound HTTPS to GitHub for cloning and API verification
+    - https:
+        hostnames:
+          - "github.com"
+          - "api.github.com"
+        effects:
+          replaceHeaders:
+            - header: "Authorization"
+              credentialUri: "ate-secret://k8s.io/default/ax-demo/github-token-secret/GITHUB_TOKEN"

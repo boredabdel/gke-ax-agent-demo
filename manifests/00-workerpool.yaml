@@ -1,0 +1,28 @@
+# Platform Admin Manifest: Agent Substrate WorkerPool (Substrate v1.0.0)
+# Apply with: kubectl apply -f manifests/00-workerpool.yaml
+#
+# AX runs every task as a Substrate actor, and an actor requires a free worker
+# from a WorkerPool. Without a pool, `ax resume` fails with:
+#   ResourceExhausted: no free workers available
+#
+# Worker selection is cluster-wide (matched by sandbox class and labels).
+# To run Cloud Hypervisor microVMs on nested-virtualization GKE nodes
+# (C3/C4/N2/N4), switch sandboxClasses to microvm and request ate.dev/kvm: "1".
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: ax-agycli-pool
+  namespace: ax-demo
+spec:
+  replicas: 3
+  workerImage: ghcr.io/agent-substrate/substrate/ateworker-gvisor:v1.0.0@sha256:f8987236c6256f58c4b2625e543b43f4ae4bdded6ee6821c03d966effb7c0f17
+  sandboxClasses:
+    - name: gvisor
+  template:
+    resources:
+      requests:
+        cpu: "500m"
+        memory: "2Gi"
+      limits:
+        cpu: "2"
+        memory: "4Gi"

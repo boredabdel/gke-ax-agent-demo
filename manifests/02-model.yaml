@@ -1,0 +1,19 @@
+# AX Model: Centralized LLM configuration and Kubernetes Secret reference.
+# Apply with: ax apply -f manifests/02-model.yaml
+#
+# Platform teams can update model versions or rotate Kubernetes Secrets here
+# without rebuilding individual agent container images.
+apiVersion: ax.io/v1alpha1
+kind: Model
+metadata:
+  name: gemini-prod
+  atespace: ax-demo
+spec:
+  provider: google
+  model: gemini-2.5-pro
+  secretKey:
+    name: gemini-api-secret
+    key: GEMINI_API_KEY
+  parameters:
+    temperature: 0.2
+    maxOutputTokens: 8192

@@ -1,0 +1,33 @@
+# AX Task: Autonomous bug-fixer running Antigravity CLI (agy) inside an isolated sandbox.
+# Apply with: ax apply -f manifests/04-task-bugfixer.yaml
+# Start with: ax resume task bugfixer-agy -a ax-demo
+#
+# Notice spec.profile is omitted so this Task inherits Workspace.spec.profile
+# and starts warm directly from the Workspace's pre-warmed /workspace snapshot.
+apiVersion: ax.io/v1alpha1
+kind: Task
+metadata:
+  name: bugfixer-agy
+  atespace: ax-demo
+  labels:
+    app: bugfixer
+    agent-cli: agy
+spec:
+  commands:
+    - "/usr/local/bin/run-agy.sh"
+  env:
+    # Non-sensitive placeholder so agy proceeds to send outbound requests.
+    # The AX Gateway replaces the header value on the wire via ate-secret://.
+    - name: GEMINI_API_KEY
+      value: "ax-gateway-injected-placeholder"
+    - name: AGY_MODEL
+      value: "gemini-2.5-pro"
+  workspace:
+    name: pricing-repo
+    path: "/workspace"
+  gateway:
+    name: bugfixer-gw
+  goal:
+    text: "Read AGENTS.md and ISSUE-42.md. Fix the pricing bugs in pricing.go, verify all tests pass with go test -v ./..., and write a concise PR summary to /workspace/PR_SUMMARY.md."
+  sessionId: "issue-42-bugfix"
+  debug: true
